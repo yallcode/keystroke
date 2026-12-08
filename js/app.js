@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const S = { text: "", pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: {}, tick: 0, ws: null, id: null, host: false, locked: false };
+  const S = { text: "", pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: {}, tick: 0, locked: false, times: [], ghost: null, ghostIdx: -1, ghostTick: 0, daily: false };
   const promptEl = $("prompt");
   let spans = [];
 
@@ -48,14 +48,16 @@
   function paintCursor() {
     AntiCheat.guardedRender(() => {
       spans.forEach((s, i) => {
-        s.className = i < S.pos ? (S.wrong[i] ? "bad" : "ok") : i === S.pos ? "cur" : "";
+        const base = i < S.pos ? (S.wrong[i] ? "bad" : "ok") : i === S.pos ? "cur" : "";
+        s.className = S.ghost && i === S.ghostIdx ? base + " ghost" : base;
       });
     });
   }
 
-  function load(text, mods) {
+  function load(text, mods, daily) {
     clearInterval(S.tick);
-    Object.assign(S, { text, pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: mods || {} });
+    clearInterval(S.ghostTick);
+    Object.assign(S, { text, pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: mods || {}, times: [], ghost: loadGhost(text), ghostIdx: -1, daily: !!daily });
     AntiCheat.disarm();
     $("result").hidden = true;
     $("wpm").textContent = "0";
@@ -64,8 +66,11 @@
   }
   function newTest() {
     const mode = $("mode").value;
-    const rand = mode === "daily" ? seeded(hash(new Date().toISOString().slice(0, 10))) : Math.random;
-    load(buildText(mode === "daily" ? "words" : mode, rand), {});
+    $("custom").hidden = mode !== "custom";
+    if (mode === "custom") { load($("custom").value.trim() || "Paste your own text above, then press tab.", {}); return; }
+    const daily = mode === "daily";
+    const rand = daily ? seeded(hash(dayKey())) : Math.random;
+    load(buildText(daily ? "words" : mode, rand), {}, daily);
   }
 
   const wrongCount = () => S.wrong.filter(Boolean).length;
@@ -76,10 +81,64 @@
   }
   const accuracy = () => S.typed ? Math.round(((S.typed - S.mistakes) / S.typed) * 100) : 100;
 
+  const dayKey = () => new Date().toISOString().slice(0, 10);
+  function store(k, v) {
+    try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {}
+    return null;
+  }
+  function getName() {
+    let n = $("name").value.trim() || store("ks:name");
+    if (!n) n = "player" + (100 + Math.floor(Math.random() * 900));
+    store("ks:name", n);
+    return n;
+  }
+  function loadGhost(text) {
+    try { return JSON.parse(store("ks:ghost:" + hash(text))) || null; } catch (e) { return null; }
+  }
+  function saveGhost() {
+    const best = loadGhost(S.text);
+    if (!best || S.times[S.times.length - 1] < best[best.length - 1]) store("ks:ghost:" + hash(S.text), JSON.stringify(S.times));
+  }
+  function saveDaily(w) {
+    const k = "ks:lb:" + dayKey();
+    let list = [];
+    try { list = JSON.parse(store(k)) || []; } catch (e) {}
+    list.push({ name: getName(), wpm: w });
+    list.sort((a, b) => b.wpm - a.wpm);
+    list = list.slice(0, 10);
+    store(k, JSON.stringify(list));
+    return list;
+  }
+  function showBoard(list) {
+    const ol = $("lb");
+    ol.textContent = "";
+    list.forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p.name + "  " + p.wpm + " wpm";
+      ol.appendChild(li);
+    });
+  }
+  function countdown() {
+    let n = 3;
+    S.locked = true;
+    $("wpm").textContent = n;
+    const cd = setInterval(() => {
+      n--;
+      $("wpm").textContent = n || "go";
+      if (!n) { clearInterval(cd); S.locked = false; }
+    }, 1000);
+  }
+
   function begin(t) {
     S.running = true;
     S.start = t;
     AntiCheat.arm();
+    if (S.ghost) S.ghostTick = setInterval(() => {
+      const el = performance.now() - S.start;
+      let n = 0;
+      while (n < S.ghost.length && S.ghost[n] <= el) n++;
+      if (n !== S.ghostIdx) { S.ghostIdx = n; paintCursor(); }
+    }, 100);
     S.tick = setInterval(() => {
       const w = liveWpm();
       S.samples.push(w);
@@ -102,6 +161,7 @@
     S.typed++;
     if (isWrong) { S.mistakes++; stat.miss++; }
     S.wrong[S.pos] = isWrong;
+    S.times[S.pos] = t - S.start;
     S.pos++;
     KeySound.play($("sound").value, isWrong);
     paintCursor();
@@ -118,12 +178,17 @@
   function finish(reason) {
     clearInterval(S.tick);
     S.running = false;
+    clearInterval(S.ghostTick);
     AntiCheat.disarm();
     const w = liveWpm();
     S.samples.push(w);
     $("wpm").textContent = w;
     $("acc").textContent = accuracy();
     send({ t: "finish", wpm: w, acc: accuracy(), reason });
+    if (reason === "done") {
+      saveGhost();
+      if (S.daily) { send({ t: "daily", name: getName(), wpm: w }); showBoard(saveDaily(w)); }
+    }
     showResult(reason);
   }
 
@@ -157,7 +222,9 @@
   };
 
   document.addEventListener("keydown", e => {
-    if (document.querySelector(".overlay:not([hidden])")) return;
+    if (document.querySelector(".modal:not([hidden])")) return;
+    const tag = e.target.tagName;
+    if ((tag === "INPUT" && e.target.id !== "sink") || tag === "TEXTAREA" || tag === "SELECT") return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.key === "Tab") { e.preventDefault(); newTest(); return; }
     if (e.key === "Backspace") { e.preventDefault(); backspace(); return; }
@@ -182,7 +249,7 @@
   $("mode").onchange = newTest;
 
   function open(id) { $(id).hidden = false; }
-  document.querySelectorAll(".close").forEach(b => b.onclick = () => { b.closest(".overlay").hidden = true; });
+  document.querySelectorAll(".close").forEach(b => b.onclick = () => { b.closest(".overlay,.side").hidden = true; });
 
   $("calibrate").onclick = () => {
     open("calPanel");
@@ -224,51 +291,8 @@
     });
   };
 
-  function send(msg) { if (S.ws && S.ws.readyState === 1) S.ws.send(JSON.stringify(msg)); }
-  function connect(onOpen) {
-    if (S.ws && S.ws.readyState === 1) return onOpen();
-    S.ws = new WebSocket(window.KEYSTROKE_WS);
-    S.ws.onopen = onOpen;
-    S.ws.onmessage = ev => handle(JSON.parse(ev.data));
-    S.ws.onclose = () => { $("roomInfo").textContent = "disconnected"; };
-  }
-  function handle(m) {
-    if (m.t === "room") {
-      S.id = m.you;
-      S.host = m.host === m.you;
-      $("roomInfo").textContent = "room " + m.code + ", players: " + m.players.length;
-      $("roomCode").value = m.code;
-    }
-    if (m.t === "start") {
-      $("roomPanel").hidden = true;
-      load(m.text, m.mods);
-      S.locked = true;
-      let n = 3;
-      $("wpm").textContent = n;
-      const cd = setInterval(() => {
-        n--;
-        $("wpm").textContent = n || "go";
-        if (!n) { clearInterval(cd); S.locked = false; }
-      }, 1000);
-    }
-    if (m.t === "board") {
-      $("race").innerHTML = "";
-      m.players.forEach(p => {
-        const row = document.createElement("div");
-        row.className = "rl";
-        row.textContent = p.name + (p.dq ? " (disqualified)" : "") + " " + p.wpm + " wpm " + p.acc + "%";
-        const bar = document.createElement("div");
-        bar.className = "bar";
-        bar.innerHTML = "<i style='width:" + Math.round(p.pct * 100) + "%'></i>";
-        $("race").appendChild(row);
-        $("race").appendChild(bar);
-      });
-    }
-  }
-  $("roomBtn").onclick = () => open("roomPanel");
-  $("createRoom").onclick = () => connect(() => send({ t: "create", mods: { sudden: $("mSudden").checked, blind: $("mBlind").checked, strict: $("mStrict").checked } }));
-  $("joinRoom").onclick = () => connect(() => send({ t: "join", code: $("roomCode").value.toUpperCase() }));
-  $("startRoom").onclick = () => send({ t: "start" });
-
+  function send(msg) { if (window.Lobby) Lobby.send(msg); }
+  window.KS = { S, load, getName, countdown, showBoard, open, buildText };
+  $("custom").addEventListener("change", newTest);
   newTest();
 })();
