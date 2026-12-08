@@ -1,0 +1,29 @@
+:root{--bg:#121417;--fg:#e2e8f0;--dim:#64748b;--accent:#f59e0b;--bad:#ef4444;--line:#222831}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px ui-monospace,"Fira Code","JetBrains Mono",Menlo,Consolas,monospace}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 24px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px}
+.logo{color:var(--accent);font-weight:700;letter-spacing:.08em}
+nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+select,button,#roomCode{background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:6px 10px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:var(--accent)}
+label{color:var(--dim);font-size:14px}
+main{max-width:960px;margin:8vh auto;padding:0 20px}
+#stats{color:var(--dim);margin-bottom:16px}
+#stats b{color:var(--accent);font-size:28px}
+#prompt{font-size:24px;line-height:1.7;word-break:break-word;min-height:150px}
+#prompt span{color:var(--dim)}
+#prompt .ok{color:var(--fg)}
+#prompt .bad{color:var(--bad);text-decoration:underline}
+#prompt .cur{border-left:2px solid var(--accent);margin-left:-2px}
+#prompt.blind .ok{color:transparent}
+#sink{position:absolute;opacity:0;width:1px;height:1px}
+.hint{color:var(--dim);font-size:13px}
+.bar{height:6px;background:var(--line);margin:4px 0 12px}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.rl{font-size:13px;color:var(--dim)}
+.overlay{position:fixed;inset:0;background:rgba(18,20,23,.94);display:flex;align-items:center;justify-content:center}
+.overlay[hidden],#result[hidden]{display:none}
+.box{border:1px solid var(--line);padding:24px;max-width:460px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+#cheatPanel .box{border-color:var(--bad)}
+canvas{width:100%;max-width:640px;border:1px solid var(--line)}
+.low *{transition:none!important;animation:none!important;box-shadow:none!important}

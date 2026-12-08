@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>keystroke</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+<span class="logo">keystroke</span>
+<nav>
+<select id="mode"><option value="words">words</option><option value="quotes">quotes</option><option value="code">code</option><option value="punct">punctuation</option><option value="daily">daily</option></select>
+<select id="sound"><option value="silent">silent</option><option value="blue">blue</option><option value="red">red</option><option value="topre">topre</option></select>
+<label><input type="checkbox" id="lowspec"> low-spec</label>
+<label><input type="checkbox" id="console"> console</label>
+<button id="calibrate">calibrate</button>
+<button id="roomBtn">room</button>
+</nav>
+</header>
+<main>
+<div id="stats"><b id="wpm">0</b> wpm <b id="acc">100</b>%</div>
+<div id="prompt"></div>
+<input id="sink" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typing input">
+<div id="race"></div>
+<p class="hint">tab to restart</p>
+<section id="result" hidden><canvas id="graph" width="640" height="160"></canvas><p id="weak"></p><button id="drill">drill weak keys</button></section>
+</main>
+<div class="overlay" id="roomPanel" hidden><div class="box">
+<input id="roomCode" maxlength="4" placeholder="code">
+<label><input type="checkbox" id="mSudden"> sudden death</label>
+<label><input type="checkbox" id="mBlind"> blind</label>
+<label><input type="checkbox" id="mStrict"> strict backspace</label>
+<button id="createRoom">create</button><button id="joinRoom">join</button><button id="startRoom">start</button><button class="close">close</button>
+<p id="roomInfo"></p></div></div>
+<div class="overlay" id="calPanel" hidden><div class="box"><p>Press keys. Hold three or more at once to test rollover.</p><p id="calOut">waiting</p><button class="close">done</button></div></div>
+<div class="overlay" id="cheatPanel" hidden><div class="box"><p>Cheat or Automated Extension Detected. Please disable any auto-typing browser extensions, scripts, or macros to continue playing.</p><p id="verifyMsg"></p><button id="reverify">Re-verify &amp; Retry</button></div></div>
+<script src="config.js"></script>
+<script src="js/texts.js"></script>
+<script src="js/sound.js"></script>
+<script src="js/anticheat.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
