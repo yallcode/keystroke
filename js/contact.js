@@ -1,7 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
   const cfg = window.KEYSTROKE_CONTACT || {};
-  const email = cfg.email || "you@example.com";
+  const email = cfg.email || "yallcc.info@gmail.com";
   const operator = cfg.operator || "[Your name]";
 
   document.querySelectorAll(".mail").forEach(a => { a.textContent = email; a.href = "mailto:" + email; });
