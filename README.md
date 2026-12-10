@@ -33,3 +33,7 @@ Client to server: create {token, name, elo, code, cap, bots, mods}, join {token,
 Server to client: room, start {text, mods}, log {msg}, result {rank, delta, wpm, acc}, error {msg}, daily {list}.
 
 Rooms of 8 or 16 are elimination brackets: the slower half drops each round. Bots fill empty slots when enabled. Client results update the signed-in profile and the competition leaderboard.
+
+## config.js
+
+Copy config.example.js to config.js and fill in KEYSTROKE_WS and FIREBASE_CONFIG. Updates never ship config.js, so your values stay put.

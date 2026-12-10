@@ -3,13 +3,36 @@ window.Nav = (() => {
   const views = ["menu", "game", "boards", "account", "settings"];
   let current = "menu";
 
-  function show(name) {
-    views.forEach(v => { $("v-" + v).hidden = v !== name; });
-    document.querySelector(".topback").hidden = name === "menu";
+  function menuStatus() {
+    const lines = [];
+    if (!/^wss:\/\/\S+$/.test(window.KEYSTROKE_WS || "")) lines.push("Race server: not configured. Set a wss:// address in config.js to enable rooms.");
+    if (window.Auth && !Auth.configured) lines.push("Accounts: not configured. Add your Firebase web config to config.js.");
+    if (navigator.onLine === false) lines.push("You are offline. Saved stats are shown until the connection returns.");
+    else if (window.Auth && Auth.syncMessage()) lines.push(Auth.syncMessage());
+    $("menuStatus").textContent = lines.join("\n");
   }
 
-  function warmupLine() {
-    return KS.buildText("words", Math.random).split(" ").slice(0, 12).join(" ");
+  function show(name) {
+    views.forEach(v => {
+      const el = $("v-" + v);
+      el.hidden = v !== name;
+      el.style.display = v === name ? "" : "none";
+    });
+    $("calPanel").hidden = true;
+    document.querySelector(".topback").hidden = name === "menu";
+    if (name === "menu") menuStatus();
+  }
+
+  const warmupLine = () => KS.buildText("words", Math.random).split(" ").slice(0, 12).join(" ");
+
+  function renderBoard(list) {
+    const ol = $("compBoard");
+    ol.textContent = "";
+    (list || []).forEach(p => {
+      const li = document.createElement("li");
+      li.textContent = p.name + "  " + p.wpm + " wpm  " + p.acc + "%";
+      ol.appendChild(li);
+    });
   }
 
   async function go(target) {
@@ -39,16 +62,19 @@ window.Nav = (() => {
       show("boards");
       $("boardGate").hidden = signedIn;
       $("boardBody").hidden = !signedIn;
-      if (signedIn) {
+      if (!signedIn) return;
+      let saved = null;
+      try { saved = JSON.parse(localStorage.getItem("ks:board")); } catch (e) {}
+      renderBoard(saved);
+      $("boardNote").textContent = "";
+      try {
         const list = await Auth.top();
-        const ol = $("compBoard");
-        ol.textContent = "";
-        list.forEach(p => {
-          const li = document.createElement("li");
-          li.textContent = p.name + "  " + p.wpm + " wpm  " + p.acc + "%";
-          ol.appendChild(li);
-        });
+        if (current !== "boards") return;
+        renderBoard(list);
+        try { localStorage.setItem("ks:board", JSON.stringify(list)); } catch (e) {}
         $("boardNote").textContent = list.length ? "" : "No competitive results yet.";
+      } catch (e) {
+        if (current === "boards") $("boardNote").textContent = saved ? "Firestore is offline. Showing the last saved leaderboard." : "Firestore is offline. The leaderboard is unavailable right now.";
       }
     } else {
       show(target);
@@ -59,7 +85,14 @@ window.Nav = (() => {
     const b = e.target.closest("[data-go]");
     if (b) go(b.dataset.go);
   });
+  window.addEventListener("online", menuStatus);
+  window.addEventListener("offline", menuStatus);
 
   show("menu");
-  return { go, refresh: () => { if (current !== "menu" && current !== "account" && current !== "settings") go(current); } };
+  return {
+    go,
+    active: () => current,
+    menuStatus,
+    refresh: () => { if (current === "boards" || current === "multi") go(current); }
+  };
 })();

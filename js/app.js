@@ -3,6 +3,7 @@
   const S = { text: "", pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: {}, tick: 0, locked: false, times: [], ghost: null, ghostIdx: -1, ghostTick: 0, daily: false };
   const promptEl = $("prompt");
   let spans = [];
+  const onGame = () => !!(window.Nav && (Nav.active() === "solo" || Nav.active() === "multi") && !$("gameBody").hidden);
 
   function seeded(seed) {
     let a = seed >>> 0;
@@ -149,7 +150,7 @@
   }
 
   function typeChar(ch, t) {
-    if (S.locked) return;
+    if (S.locked || !onGame()) return;
     if (!S.running) begin(t);
     if (S.mods.strict && wrongCount() > 0) return;
     const expected = S.text[S.pos];
@@ -169,7 +170,7 @@
     if (S.pos >= S.text.length) finish("done");
   }
   function backspace() {
-    if (S.pos === 0 || S.locked) return;
+    if (S.pos === 0 || S.locked || !onGame()) return;
     S.pos--;
     S.wrong[S.pos] = false;
     paintCursor();
@@ -211,6 +212,7 @@
     $("weak").textContent = "weakest keys: " + S.weak.map(k => k === " " ? "space" : k).join("  ");
   }
   $("drill").onclick = () => {
+    if (Nav.active() !== "solo") return;
     const pool = S.weak.filter(k => k !== " ");
     if (!pool.length) return;
     const groups = [];
@@ -223,11 +225,11 @@
   };
 
   document.addEventListener("keydown", e => {
-    if (document.querySelector(".modal:not([hidden])")) return;
+    if (!onGame() || document.querySelector(".modal:not([hidden])")) return;
     const tag = e.target.tagName;
-    if ((tag === "INPUT" && e.target.id !== "sink") || tag === "TEXTAREA" || tag === "SELECT") return;
+    if ((tag === "INPUT" && e.target.id !== "sink") || tag === "TEXTAREA" || tag === "SELECT" || e.target.isContentEditable) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (e.key === "Tab") { e.preventDefault(); newTest(); return; }
+    if (e.key === "Tab") { if (Nav.active() === "solo") { e.preventDefault(); newTest(); } return; }
     if (e.key === "Backspace") { e.preventDefault(); backspace(); return; }
     if (e.key.length !== 1) return;
     e.preventDefault();

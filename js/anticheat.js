@@ -1,6 +1,6 @@
 const AntiCheat = (() => {
   const WINDOW = 50;
-  let armed = false, onFlag = () => {}, lastDown = 0, gaps = [], holds = [], downs = {}, observer = null;
+  let suspiciousGaps = 0, suspiciousHolds = 0, armed = false, onFlag = () => {}, lastDown = 0, gaps = [], holds = [], downs = {}, observer = null;
 
   function stdev(a) {
     const m = a.reduce((x, y) => x + y, 0) / a.length;
@@ -12,7 +12,7 @@ const AntiCheat = (() => {
     armed = false;
     onFlag(reason);
   }
-  function reset() { lastDown = 0; gaps = []; holds = []; downs = {}; }
+  function reset() { suspiciousGaps = 0; suspiciousHolds = 0; lastDown = 0; gaps = []; holds = []; downs = {}; }
 
   function onKeyDown(e) {
     if (!armed) return;
@@ -24,7 +24,8 @@ const AntiCheat = (() => {
       const gap = t - lastDown;
       if (gap > 2000) gaps = [];
       else if (Object.keys(downs).length <= 4) push(gaps, gap);
-      if (gaps.length === WINDOW && stdev(gaps) < 0.8 && gaps.reduce((a, b) => a + b, 0) / WINDOW > 15) return flag("bot-timing");
+      suspiciousGaps = gaps.length === WINDOW && stdev(gaps) < 0.8 && gaps.reduce((a, b) => a + b, 0) / WINDOW > 15 ? suspiciousGaps + 1 : 0;
+      if (suspiciousGaps >= 10) return flag("bot-timing");
     }
     lastDown = t;
     downs[e.code] = t;
@@ -35,7 +36,8 @@ const AntiCheat = (() => {
     if (downs[e.code] === undefined) return;
     push(holds, performance.now() - downs[e.code]);
     delete downs[e.code];
-    if (holds.length === WINDOW && stdev(holds) < 0.3 && holds.reduce((a, b) => a + b, 0) / WINDOW > 5) flag("bot-hold");
+    suspiciousHolds = holds.length === WINDOW && stdev(holds) < 0.3 && holds.reduce((a, b) => a + b, 0) / WINDOW > 5 ? suspiciousHolds + 1 : 0;
+    if (suspiciousHolds >= 10) flag("bot-hold");
   }
 
   function install(handler) {

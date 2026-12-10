@@ -13,3 +13,13 @@ Anti-cheat: never flag fast typing, rollover or key mashing. Instant flags are i
 Style: background #121417, text #e2e8f0, accent #f59e0b, system monospace. Every control sits in a flex row or column with a gap and a concise label. No gradients, glow, glassmorphism, emoji or marketing copy. No inline code comments in any file.
 
 Rules: update this file whenever a persistent rule, preference or feature requirement is added. Not yet built: Elo-based matchmaking, spectator telemetry beyond the roster.
+
+Play-only input: typing, switch sounds, Tab restart and drill run only while Nav.active() is solo or multi and the game body is visible, never on the menu, settings, leaderboards or account, and never inside an input, textarea, select or contenteditable. Tab restart is solo only.
+
+Views: exactly one view is visible at a time. Nav.show sets hidden and display none on every inactive view and closes the calibration modal.
+
+Cached state: Auth restores the cached user and profile from localStorage immediately, then syncs Firebase Auth and Firestore in the background with timeouts. Signed-out UI appears only after Firebase confirms there is no session. Firestore failures and a missing wss:// address show plain status lines on the menu, the account view and the room panel.
+
+config.js belongs to the site owner. Never overwrite it in updates; ship config.example.js instead.
+
+Anti-cheat: timing flags also need ten consecutive suspicious keystrokes, so brief mashing or bursts never trigger a popup.

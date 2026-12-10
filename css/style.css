@@ -62,3 +62,6 @@ header{padding:16px 28px}
 .grid span{color:var(--dim);font-size:12px}
 #compBoard{padding-left:22px;line-height:2}
 .side{display:none}
+#menuStatus,#syncNote{white-space:pre-line}
+#menuStatus{margin-top:28px;max-width:440px}
+.view{display:block}
