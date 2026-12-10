@@ -87,7 +87,7 @@
     return null;
   }
   function getName() {
-    let n = $("name").value.trim() || store("ks:name");
+    let n = (window.Auth && Auth.name()) || store("ks:name");
     if (!n) n = "player" + (100 + Math.floor(Math.random() * 900));
     store("ks:name", n);
     return n;
@@ -185,6 +185,7 @@
     $("wpm").textContent = w;
     $("acc").textContent = accuracy();
     send({ t: "finish", wpm: w, acc: accuracy(), reason });
+    if (reason === "done" && window.Auth && !(window.Lobby && Lobby.inRoom())) Auth.record({ solo: true, wpm: w, acc: accuracy() });
     if (reason === "done") {
       saveGhost();
       if (S.daily) { send({ t: "daily", name: getName(), wpm: w }); showBoard(saveDaily(w)); }
@@ -292,7 +293,8 @@
   };
 
   function send(msg) { if (window.Lobby) Lobby.send(msg); }
-  window.KS = { S, load, getName, countdown, showBoard, open, buildText };
+  const stop = () => { clearInterval(S.tick); clearInterval(S.ghostTick); S.running = false; AntiCheat.disarm(); };
+  window.KS = { S, load, getName, countdown, showBoard, open, buildText, newTest, stop };
   $("custom").addEventListener("change", newTest);
   newTest();
 })();

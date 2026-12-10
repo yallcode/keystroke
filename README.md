@@ -1,30 +1,35 @@
 # keystroke
 
-Vanilla JS typing race client plus a small Node WebSocket server. The client has no dependencies, so it loads on console, TV and mobile browsers.
+Vanilla JS typing client with a main menu, solo practice, Firebase accounts and a Node WebSocket server for rooms and brackets.
 
 ## Layout
 
-index.html, favicon.svg, css/style.css, config.js and js/ make up the static client. js/app.js is the engine and solo modes, js/lobby.js is the room UI and socket client, js/anticheat.js and js/sound.js are standalone. server/server.js is the race backend.
+index.html, favicon.svg, css/style.css, config.js and js/ are the static client. js/app.js is the typing engine and solo modes, js/nav.js the menu and views, js/auth.js Firebase accounts and stats, js/lobby.js the room client, js/anticheat.js and js/sound.js standalone. server/server.js is the race backend.
 
-## Live hosting
+## Deploy the race server
 
-Never point the client at `http://localhost:3000` in production. Host the client on GitHub Pages (Settings, Pages, deploy from the repo root). Host the server on Render or Railway as a web service with start command `npm start`, then set the secure address in config.js:
+On Render, create a Web Service from this repo with build command `npm install` and start command `npm start`. On Railway, deploy the repo and generate a public domain. Both give you an https address; the socket address is the same host with wss, for example `wss://keystroke.onrender.com`. Put that in config.js:
 
-window.KEYSTROKE_WS = "wss://your-service.onrender.com";
+window.KEYSTROKE_WS = "wss://keystroke.onrender.com";
 
-GitHub Pages cannot run WebSockets, so room buttons show a notice until that address is set. Share links look like `https://you.github.io/keystroke/?room=CODE`.
+Until it is set, the multiplayer screen says the race server is not configured. GitHub Pages hosts the client only and cannot run the server.
+
+## Firebase accounts
+
+Create a Firebase project, enable Email/Password in Authentication, create a Firestore database, add a web app and paste its config into `window.FIREBASE_CONFIG` in config.js. Add your GitHub Pages domain under Authentication, Settings, Authorized domains. Firestore rules:
+
+match /users/{uid} { allow read, write: if request.auth.uid == uid; }
+match /competitive/{uid} { allow read: if request.auth != null; allow write: if request.auth.uid == uid; }
+
+To make the server reject signed-out clients, set FIREBASE_API_KEY (the same web API key) in the server environment. Without it, the sign-in requirement is enforced in the client only.
 
 ## Environment
 
-PORT defaults to 8080. ALLOWED_ORIGINS is an optional comma separated list such as `https://you.github.io`.
+PORT is set by the host. ALLOWED_ORIGINS is an optional comma separated list such as `https://you.github.io`. FIREBASE_API_KEY is optional as above.
 
 ## WebSocket events
 
-Client to server: create {name, code, cap, bots, mods}, join {name, code}, ready, start, progress {pct, wpm, acc}, finish {wpm, acc, reason}, flag {reason}, daily {name, wpm}.
-Server to client: room {code, host, you, cap, state, players}, start {text, mods}, log {msg}, error {msg}, daily {list}.
+Client to server: create {token, name, elo, code, cap, bots, mods}, join {token, name, elo, code}, ready, start, progress {pct, wpm, acc}, finish {wpm, acc, reason}, flag {reason}, daily {name, wpm}.
+Server to client: room, start {text, mods}, log {msg}, result {rank, delta, wpm, acc}, error {msg}, daily {list}.
 
-Rooms of 8 or 16 run as elimination brackets: after each round the slower half is out until two remain. Bots fill empty slots when enabled and are simulated by the server at pace targets between 40 and 110 WPM.
-
-## Notes
-
-Client anti-cheat is a deterrent. The server also checks monotonic progress and a 350 WPM ceiling. Ghosts, the solo daily board and the name are stored in localStorage. The global daily board lives in server memory and resets on restart.
+Rooms of 8 or 16 are elimination brackets: the slower half drops each round. Bots fill empty slots when enabled. Client results update the signed-in profile and the competition leaderboard.

@@ -1,15 +1,15 @@
 # keystroke project rules
 
-Architecture: static vanilla client (js/app.js engine, solo modes, ghost, daily; js/lobby.js room UI and socket; js/anticheat.js; js/sound.js; js/texts.js) and a ws server in server/server.js that owns text, bots, brackets, Elo and the daily board.
+Architecture: static vanilla client (js/app.js engine and solo modes, js/nav.js views, js/auth.js Firebase Auth and Firestore, js/lobby.js room client, js/anticheat.js, js/sound.js, js/texts.js) and a ws server in server/server.js that owns text, bots, brackets and results.
 
-Timing: performance.now() on raw keydown and keyup. Mobile input arrives through the hidden #sink beforeinput handler. No client dependencies. Wrap localStorage in try/catch.
+Navigation: the page opens on the main menu only. Views are Play, Multiplayer, Leaderboards, Account and Settings; every view has a main menu button in the header. Panels and modals use the hidden attribute and stay hidden until opened or triggered. Never dump all modes and panels on one screen.
 
-Anti-cheat: never flag fast human typing, rollover or quick taps. Keep isTrusted false, paste, drop and multi-character beforeinput jumps (outside IME composition) as instant flags. Timing flags need a 50-key window: more than 30 gaps under 1 ms, gap deviation under 0.8 ms, or hold deviation under 0.3 ms. DOM tamper detection discards our own renders with observer.takeRecords() inside guardedRender; do not reintroduce timers there. A flag locks input and shows the exact popup text with the Re-verify & Retry button.
+Accounts: solo practice never needs sign-in. Creating or joining rooms and viewing or posting to the competition leaderboard require a Firebase account, and signed-out users see a sign-in prompt. Profile stats (best wpm, accuracy, Elo, wins, matches) live in Firestore users/{uid}; competition scores in competitive/{uid}.
 
-UI: brand appears once in the header as an svg mark plus wordmark. Popups use the hidden attribute and stay hidden until opened or triggered. Room and header controls need row gaps. Room actions without a reachable wss:// server show a clear notice.
+Hosting: client on GitHub Pages, server on Render or Railway. The socket address is set only in config.js as window.KEYSTROKE_WS = "wss://host". When it is empty the multiplayer screen shows a clear not-configured status. Never default to a local address in configs or docs. Firebase web config also lives in config.js.
 
-Style: background #121417, text #e2e8f0, accent #f59e0b, system monospace. No gradients, glow, glassmorphism, emoji or marketing copy. No inline code comments in any file.
+Anti-cheat: never flag fast typing, rollover or key mashing. Instant flags are isTrusted false, paste, drop and multi-character beforeinput jumps outside IME. Timing flags need a 50-key window with near-zero variance and a human-range mean gap or hold, and are skipped while more than four keys are held. A flag locks input and shows the exact popup text with the Re-verify & Retry button. guardedRender uses observer.takeRecords(), not timers.
 
-Hosting: client on GitHub Pages, server on Render or Railway, wss:// address in config.js, never localhost:3000.
+Style: background #121417, text #e2e8f0, accent #f59e0b, system monospace. Every control sits in a flex row or column with a gap and a concise label. No gradients, glow, glassmorphism, emoji or marketing copy. No inline code comments in any file.
 
-Rules: update this file whenever a persistent rule, preference or feature requirement is added. Not yet built: Elo-based matchmaking brackets, spectator telemetry beyond the roster.
+Rules: update this file whenever a persistent rule, preference or feature requirement is added. Not yet built: Elo-based matchmaking, spectator telemetry beyond the roster.

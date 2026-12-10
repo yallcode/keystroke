@@ -13,42 +13,91 @@
 <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#121417" stroke="#e2e8f0" stroke-width="1.5"/><rect x="9" y="8" width="3.5" height="16" fill="#f59e0b"/><path d="M14.5 16l8-7M14.5 16l8 7" stroke="#e2e8f0" stroke-width="3.5" fill="none"/></svg>
 <span>keystroke</span>
 </a>
-<nav>
-<select id="mode"><option value="words">words</option><option value="quotes">quotes</option><option value="code">code</option><option value="punct">punctuation</option><option value="custom">custom</option><option value="daily">daily</option></select>
-<select id="sound"><option value="silent">silent</option><option value="blue">blue</option><option value="red">red</option><option value="topre">topre</option></select>
-<label><input type="checkbox" id="lowspec"> low-spec</label>
-<label><input type="checkbox" id="console"> console</label>
-<button id="calibrate">calibrate</button>
-<button id="roomBtn">room</button>
-</nav>
+<div class="top">
+<span id="who" class="dim">signed out</span>
+<button class="topback" data-go="menu" hidden>main menu</button>
+</div>
 </header>
 <main>
+<section id="v-menu" class="view">
+<ul class="menu">
+<li><button data-go="solo"><b>Play</b><span>solo practice, no account needed</span></button></li>
+<li><button data-go="multi"><b>Multiplayer</b><span>rooms, brackets and competitions</span></button></li>
+<li><button data-go="boards"><b>Leaderboards</b><span>top competitive speeds</span></button></li>
+<li><button data-go="account"><b>Account</b><span>sign in, profile and stats</span></button></li>
+<li><button data-go="settings"><b>Settings</b><span>sound, display, calibration</span></button></li>
+</ul>
+</section>
+
+<section id="v-game" class="view" hidden>
+<div id="soloBar" class="bar-row" hidden>
+<label class="inline">Mode <select id="mode"><option value="words">words</option><option value="quotes">quotes</option><option value="code">code</option><option value="punct">punctuation</option><option value="custom">custom</option><option value="daily">daily</option></select></label>
+</div>
+<div id="gate" class="notice" hidden><p>Sign in to create or join rooms.</p><button data-go="account">Sign in</button></div>
+<div id="roomPanel" class="panel" hidden>
+<p id="netStatus" class="dim"></p>
+<p id="roomNote" class="warn"></p>
+<div class="row"><input id="roomCode" maxlength="8" placeholder="room code"><select id="size"><option value="2">2 players</option><option value="8">8 bracket</option><option value="16">16 bracket</option></select></div>
+<div class="row"><label class="inline"><input type="checkbox" id="mBots"> fill with bots</label><label class="inline"><input type="checkbox" id="mSudden"> sudden death</label><label class="inline"><input type="checkbox" id="mBlind"> blind typing</label><label class="inline"><input type="checkbox" id="mStrict"> strict backspace</label></div>
+<div class="row"><button id="createRoom">Create</button><button id="joinRoom">Join</button><button id="readyRoom">Ready</button><button id="startRoom">Start</button></div>
+<p id="roomInfo" class="dim"></p>
+<p id="warm" class="dim"></p>
+<div id="roster"></div>
+<div id="log"></div>
+</div>
+<div id="gameBody">
 <div id="stats"><b id="wpm">0</b> wpm <b id="acc">100</b>%</div>
 <textarea id="custom" rows="3" placeholder="paste your own text, then press tab" hidden></textarea>
 <div id="prompt"></div>
 <input id="sink" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="typing input">
 <div id="race"></div>
 <p class="hint">tab to restart</p>
-<section id="result" hidden><canvas id="graph" width="640" height="160"></canvas><p id="weak"></p><button id="drill">drill weak keys</button><ol id="lb"></ol></section>
+<section id="result" hidden><canvas id="graph" width="640" height="160"></canvas><p id="weak"></p><button id="drill">Drill weak keys</button><ol id="lb"></ol></section>
+</div>
+</section>
+
+<section id="v-boards" class="view" hidden>
+<h2>Leaderboards</h2>
+<div id="boardGate" class="notice" hidden><p>Sign in to view and post to the competition leaderboard.</p><button data-go="account">Sign in</button></div>
+<div id="boardBody" hidden><ol id="compBoard"></ol><p id="boardNote" class="dim"></p></div>
+</section>
+
+<section id="v-account" class="view" hidden>
+<h2>Account</h2>
+<p id="authNote" class="warn"></p>
+<div id="authForm" class="stack">
+<input id="authName" placeholder="display name (sign up only)">
+<input id="authEmail" type="email" placeholder="email">
+<input id="authPass" type="password" placeholder="password">
+<div class="row"><button id="doLogin">Log in</button><button id="doSignup">Sign up</button></div>
+</div>
+<div id="profileBox" hidden>
+<h3 id="pName"></h3>
+<div class="grid"><div><b id="sWpm">0</b><span>best wpm</span></div><div><b id="sAcc">0</b><span>accuracy %</span></div><div><b id="sElo">1000</b><span>elo</span></div><div><b id="sWins">0</b><span>wins</span></div><div><b id="sMatches">0</b><span>matches</span></div></div>
+<button id="doLogout">Log out</button>
+</div>
+</section>
+
+<section id="v-settings" class="view" hidden>
+<h2>Settings</h2>
+<div class="field"><span>Switch sound</span><select id="sound"><option value="silent">silent</option><option value="blue">blue</option><option value="red">red</option><option value="topre">topre</option></select></div>
+<div class="field"><span>Low-spec mode</span><input type="checkbox" id="lowspec"></div>
+<div class="field"><span>Console keyboard suppressor</span><input type="checkbox" id="console"></div>
+<div class="field"><span>Input calibration</span><button id="calibrate">Run test</button></div>
+</section>
 </main>
-<aside class="side" id="roomPanel" hidden>
-<p id="roomNote"></p>
-<div class="row"><input id="name" maxlength="14" placeholder="name"><input id="roomCode" maxlength="8" placeholder="room code"></div>
-<div class="row"><select id="size"><option value="2">2 players</option><option value="8">8 bracket</option><option value="16">16 bracket</option></select><label><input type="checkbox" id="mBots"> fill with bots</label></div>
-<div class="row"><label><input type="checkbox" id="mSudden"> sudden death</label><label><input type="checkbox" id="mBlind"> blind typing</label><label><input type="checkbox" id="mStrict"> strict backspace</label></div>
-<div class="row"><button id="createRoom">create</button><button id="joinRoom">join</button><button id="readyRoom">ready</button><button id="startRoom">start</button><button class="close">close</button></div>
-<p id="roomInfo"></p>
-<p id="warm"></p>
-<div id="roster"></div>
-<div id="log"></div>
-</aside>
-<div class="overlay modal" id="calPanel" hidden><div class="box"><p>Press keys. Hold three or more at once to test rollover.</p><p id="calOut">waiting</p><button class="close">done</button></div></div>
+<div class="overlay modal" id="calPanel" hidden><div class="box"><p>Press keys. Hold three or more at once to test rollover.</p><p id="calOut">waiting</p><button class="close">Done</button></div></div>
 <div class="overlay modal" id="cheatPanel" hidden><div class="box"><p>Cheat or Automated Extension Detected. Please disable any auto-typing browser extensions, scripts, or macros to continue playing.</p><p id="verifyMsg"></p><button id="reverify">Re-verify &amp; Retry</button></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
 <script src="js/texts.js"></script>
 <script src="js/sound.js"></script>
 <script src="js/anticheat.js"></script>
 <script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nav.js"></script>
 <script src="js/lobby.js"></script>
 </body>
 </html>

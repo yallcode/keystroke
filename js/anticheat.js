@@ -23,8 +23,8 @@ const AntiCheat = (() => {
     if (lastDown) {
       const gap = t - lastDown;
       if (gap > 2000) gaps = [];
-      else push(gaps, gap);
-      if (gaps.length === WINDOW && (gaps.filter(g => g < 1).length > 30 || stdev(gaps) < 0.8)) return flag("bot-timing");
+      else if (Object.keys(downs).length <= 4) push(gaps, gap);
+      if (gaps.length === WINDOW && stdev(gaps) < 0.8 && gaps.reduce((a, b) => a + b, 0) / WINDOW > 15) return flag("bot-timing");
     }
     lastDown = t;
     downs[e.code] = t;
@@ -35,7 +35,7 @@ const AntiCheat = (() => {
     if (downs[e.code] === undefined) return;
     push(holds, performance.now() - downs[e.code]);
     delete downs[e.code];
-    if (holds.length === WINDOW && stdev(holds) < 0.3) flag("bot-hold");
+    if (holds.length === WINDOW && stdev(holds) < 0.3 && holds.reduce((a, b) => a + b, 0) / WINDOW > 5) flag("bot-hold");
   }
 
   function install(handler) {
