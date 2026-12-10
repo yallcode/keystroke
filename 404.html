@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Page not found | keystroke</title>
+<style>
+html,body{height:100%;margin:0}
+body{background:#121417;color:#e2e8f0;font:16px ui-monospace,"Fira Code","JetBrains Mono",Menlo,Consolas,monospace;display:flex;align-items:center;justify-content:center}
+main{max-width:420px;padding:24px;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:56px;color:#f59e0b}
+p{margin:0;color:#64748b}
+a{align-self:flex-start;color:#e2e8f0;border:1px solid #222831;padding:10px 16px;text-decoration:none}
+a:hover{border-color:#f59e0b}
+</style>
+</head>
+<body>
+<main>
+<h1>404</h1>
+<p>That page does not exist.</p>
+<a id="home" href="/">Back to main menu</a>
+</main>
+<script>
+var seg = location.pathname.split("/")[1];
+if (/\.github\.io$/.test(location.hostname) && seg) document.getElementById("home").href = "/" + seg + "/";
+</script>
+</body>
+</html>

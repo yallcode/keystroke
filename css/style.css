@@ -65,3 +65,15 @@ header{padding:16px 28px}
 #menuStatus,#syncNote{white-space:pre-line}
 #menuStatus{margin-top:28px;max-width:440px}
 .view{display:block}
+body{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;width:100%}
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 28px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
+footer nav{display:flex;gap:18px}
+.link{background:none;border:0;padding:0;color:var(--dim)}
+.link:hover{color:var(--accent)}
+.legal{max-width:640px;line-height:1.7}
+.legal h3{margin:28px 0 8px;font-size:15px;color:var(--accent);font-weight:600}
+.legal p{margin:0 0 12px}
+.legal a{color:var(--fg)}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.stack textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:8px 10px;font:inherit;width:100%}

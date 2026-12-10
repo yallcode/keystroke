@@ -1,6 +1,6 @@
 window.Nav = (() => {
   const $ = id => document.getElementById(id);
-  const views = ["menu", "game", "boards", "account", "settings"];
+  const views = ["menu", "game", "boards", "account", "settings", "privacy", "terms", "contact"];
   let current = "menu";
 
   function menuStatus() {
@@ -89,6 +89,8 @@ window.Nav = (() => {
   window.addEventListener("offline", menuStatus);
 
   show("menu");
+  const startHash = location.hash.slice(1);
+  if (["privacy", "terms", "contact"].indexOf(startHash) !== -1) setTimeout(() => go(startHash), 0);
   return {
     go,
     active: () => current,

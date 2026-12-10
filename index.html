@@ -3,8 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>keystroke</title>
+<title>keystroke | Competitive typing speed test</title>
+<meta name="description" content="A fast, minimal typing speed test with solo modes, ranked rooms and brackets. Works on desktop, mobile and console browsers.">
+<link rel="canonical" href="https://YOUR-DOMAIN/keystroke/">
+<meta name="theme-color" content="#121417">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="keystroke">
+<meta property="og:title" content="keystroke | Competitive typing speed test">
+<meta property="og:description" content="Solo practice, ranked rooms and brackets in a minimal typing site.">
+<meta property="og:url" content="https://YOUR-DOMAIN/keystroke/">
+<meta property="og:image" content="https://YOUR-DOMAIN/keystroke/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="keystroke | Competitive typing speed test">
+<meta name="twitter:description" content="Solo practice, ranked rooms and brackets in a minimal typing site.">
+<meta name="twitter:image" content="https://YOUR-DOMAIN/keystroke/og-image.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -87,7 +103,52 @@
 <div class="field"><span>Console keyboard suppressor</span><input type="checkbox" id="console"></div>
 <div class="field"><span>Input calibration</span><button id="calibrate">Run test</button></div>
 </section>
+<section id="v-privacy" class="view legal" hidden>
+<h2>Privacy Policy</h2>
+<p class="dim">Last updated December 10, 2026. Operated by <span class="op"></span>. Contact: <a class="mail" href="#"></a></p>
+<h3>What we collect</h3>
+<p>Account: your email address, display name and a Firebase user ID. Your password is handled by Firebase Authentication and is never visible to us.</p>
+<p>Stats: best WPM, accuracy, Elo, wins and matches, stored in Firestore under your user ID.</p>
+<p>Leaderboard: when you finish a competitive race, your display name, speed, accuracy and a timestamp are stored and shown to other signed-in users.</p>
+<p>Rooms: your display name, Elo and live race progress go to the race server over a secure WebSocket and are kept in memory only while a room exists. Your sign-in token is checked with Google to confirm your account.</p>
+<h3>Stored on your device</h3>
+<p>Your browser keeps a cached sign-in and profile for faster loading, your display name, personal-best ghost runs, solo daily scores and settings. Firebase Authentication also keeps your session in browser storage. These are strictly necessary for features you use. We do not use advertising or analytics cookies, so there is no cookie banner. If that changes we will ask for consent first.</p>
+<h3>Services we rely on</h3>
+<p>Google Firebase (Authentication and Firestore), GitHub Pages for hosting and Render or Railway for the race server. They may log technical data such as your IP address under their own policies.</p>
+<h3>Your choices</h3>
+<p>Log out to clear the cached session, or clear this site's data in your browser to remove everything stored locally. To access, correct or delete your account and its data, email <a class="mail" href="#"></a>. We keep account data until you ask us to delete it. This site is not intended for children under 13. Changes to this policy are posted here.</p>
+</section>
+
+<section id="v-terms" class="view legal" hidden>
+<h2>Terms of Use</h2>
+<p class="dim">Placeholder terms. Replace with reviewed text before launch.</p>
+<p>keystroke is provided as is, without warranties. Use it at your own risk.</p>
+<p>Play fairly. Auto-typers, scripts and macros are not allowed, and accounts that use them may be disqualified or removed. Display names must not be abusive or impersonate others.</p>
+<p>Leaderboard results, Elo and stats may be reset or removed at any time. Questions: <a class="mail" href="#"></a></p>
+</section>
+
+<section id="v-contact" class="view legal" hidden>
+<h2>Contact</h2>
+<p>Email <a class="mail" href="#"></a> for feedback, bug reports or account and data requests.</p>
+<form id="contactForm" class="stack" novalidate>
+<input id="cName" placeholder="name" maxlength="60" autocomplete="name">
+<input id="cEmail" type="email" placeholder="email" maxlength="120" autocomplete="email">
+<textarea id="cMsg" rows="5" maxlength="1000" placeholder="message"></textarea>
+<input id="cHp" class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+<button type="submit">Send</button>
+<p id="cNote" class="warn"></p>
+</form>
+</section>
 </main>
+<footer>
+<span>&copy; <span id="year"></span> keystroke</span>
+<nav>
+<button class="link" data-go="menu">Home</button>
+<button class="link" data-go="privacy">Privacy</button>
+<button class="link" data-go="terms">Terms</button>
+<button class="link" data-go="contact">Contact</button>
+</nav>
+</footer>
 <div class="overlay modal" id="calPanel" hidden><div class="box"><p>Press keys. Hold three or more at once to test rollover.</p><p id="calOut">waiting</p><button class="close">Done</button></div></div>
 <div class="overlay modal" id="cheatPanel" hidden><div class="box"><p>Cheat or Automated Extension Detected. Please disable any auto-typing browser extensions, scripts, or macros to continue playing.</p><p id="verifyMsg"></p><button id="reverify">Re-verify &amp; Retry</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -100,6 +161,7 @@
 <script src="js/app.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/nav.js"></script>
+<script src="js/contact.js"></script>
 <script src="js/lobby.js"></script>
 </body>
 </html>

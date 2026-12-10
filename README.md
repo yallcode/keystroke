@@ -37,3 +37,7 @@ Rooms of 8 or 16 are elimination brackets: the slower half drops each round. Bot
 ## config.js
 
 Copy config.example.js to config.js and fill in KEYSTROKE_WS and FIREBASE_CONFIG. Updates never ship config.js, so your values stay put.
+
+## Before you publish
+
+Replace YOUR-DOMAIN in index.html (canonical, og:url, og:image, twitter:image), robots.txt and sitemap.xml with your real GitHub Pages address. Set KEYSTROKE_CONTACT in config.js (email, operator name and an optional form endpoint such as Formspree). Review the Privacy Policy and Terms views in index.html. No analytics or advertising cookies are used, so no cookie banner is included. If you add analytics later, add a consent bar first and update the policy. Icons are generated placeholders: replace favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png and og-image.png with final artwork if you want. 404.html is served automatically by GitHub Pages.

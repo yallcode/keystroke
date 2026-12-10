@@ -23,3 +23,5 @@ Cached state: Auth restores the cached user and profile from localStorage immedi
 config.js belongs to the site owner. Never overwrite it in updates; ship config.example.js instead.
 
 Anti-cheat: timing flags also need ten consecutive suspicious keystrokes, so brief mashing or bursts never trigger a popup.
+
+Production essentials: the footer links to the Privacy, Terms and Contact views, which live in index.html and are routed by Nav. No cookie banner exists because only strictly necessary storage is used; add a consent bar and update the privacy view before adding any analytics or ad scripts. Contact details and operator name come from window.KEYSTROKE_CONTACT with placeholders in js/contact.js. SEO tags, manifest, robots.txt and sitemap.xml use the YOUR-DOMAIN placeholder.
