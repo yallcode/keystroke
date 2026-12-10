@@ -2,7 +2,7 @@
   const $ = id => document.getElementById(id);
   const cfg = window.KEYSTROKE_CONTACT || {};
   const email = cfg.email || "yallcc.info@gmail.com";
-  const operator = cfg.operator || "[Your name]";
+  const operator = cfg.operator || "YallCode";
 
   document.querySelectorAll(".mail").forEach(a => { a.textContent = email; a.href = "mailto:" + email; });
   document.querySelectorAll(".op").forEach(s => { s.textContent = operator; });
