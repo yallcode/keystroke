@@ -14,7 +14,7 @@ window.Lobby = (() => {
 
   function connect(next) {
     if (!available()) {
-      note("No race server is configured. GitHub Pages only serves the static client. Deploy server/server.js to Render or Railway and set its wss:// address in config.js.");
+      note("Live rooms need a wss:// WebSocket server. Set window.KEYSTROKE_WS in config.js.");
       return;
     }
     if (ws && ws.readyState === 1) return next();

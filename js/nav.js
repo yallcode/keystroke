@@ -13,12 +13,12 @@ window.Nav = (() => {
   }
 
   function show(name) {
-    views.forEach(v => {
-      const el = $("v-" + v);
-      el.hidden = v !== name;
-      el.style.display = v === name ? "" : "none";
+    document.querySelectorAll(".view").forEach(el => {
+      const on = el.id === "v-" + name;
+      el.hidden = !on;
+      el.style.display = on ? "" : "none";
     });
-    $("calPanel").hidden = true;
+    document.querySelectorAll(".modal").forEach(m => { if (m.id !== "cheatPanel") m.hidden = true; });
     document.querySelector(".topback").hidden = name === "menu";
     if (name === "menu") menuStatus();
   }

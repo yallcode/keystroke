@@ -64,7 +64,6 @@ header{padding:16px 28px}
 .side{display:none}
 #menuStatus,#syncNote{white-space:pre-line}
 #menuStatus{margin-top:28px;max-width:440px}
-.view{display:block}
 body{min-height:100vh;display:flex;flex-direction:column}
 main{flex:1;width:100%}
 footer{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:20px 28px;border-top:1px solid var(--line);color:var(--dim);font-size:13px}
@@ -77,3 +76,4 @@ footer nav{display:flex;gap:18px}
 .legal a{color:var(--fg)}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .stack textarea{background:var(--bg);color:var(--fg);border:1px solid var(--line);padding:8px 10px;font:inherit;width:100%}
+.view[hidden],.overlay[hidden],.panel[hidden],.notice[hidden],.modal[hidden]{display:none!important}

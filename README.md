@@ -6,20 +6,17 @@ Vanilla JS typing client with a main menu, solo practice, Firebase accounts and 
 
 index.html, favicon.svg, css/style.css, config.js and js/ are the static client. js/app.js is the typing engine and solo modes, js/nav.js the menu and views, js/auth.js Firebase accounts and stats, js/lobby.js the room client, js/anticheat.js and js/sound.js standalone. server/server.js is the race backend.
 
-## Deploy the race server
+## Live rooms
 
-On Render, create a Web Service from this repo with build command `npm install` and start command `npm start`. On Railway, deploy the repo and generate a public domain. Both give you an https address; the socket address is the same host with wss, for example `wss://keystroke.onrender.com`. Put that in config.js:
+Live rooms need a WebSocket server running `server/server.js` behind a secure `wss://` address. Run it with `npm install && npm start` on any host that supports Node and secure WebSockets, then set the address in config.js:
 
-window.KEYSTROKE_WS = "wss://keystroke.onrender.com";
+window.KEYSTROKE_WS = "wss://your-server-host";
 
-Until it is set, the multiplayer screen says the race server is not configured. GitHub Pages hosts the client only and cannot run the server.
+Until it is set, the multiplayer screen says live rooms are not configured. GitHub Pages hosts the client only and cannot run the server.
 
 ## Firebase accounts
 
-Create a Firebase project, enable Email/Password in Authentication, create a Firestore database, add a web app and paste its config into `window.FIREBASE_CONFIG` in config.js. Add your GitHub Pages domain under Authentication, Settings, Authorized domains. Firestore rules:
-
-match /users/{uid} { allow read, write: if request.auth.uid == uid; }
-match /competitive/{uid} { allow read: if request.auth != null; allow write: if request.auth.uid == uid; }
+Create a Firebase project, enable Email/Password in Authentication, create a Firestore database, add a web app and paste its config into `window.FIREBASE_CONFIG` in config.js. Add your GitHub Pages domain under Authentication, Settings, Authorized domains. Paste firestore.rules into Firebase, Firestore Database, Rules, and publish. Profiles live in users/{uid} and competition scores in leaderboard/{uid}. Each player can only write their own documents, and nobody can delete.
 
 To make the server reject signed-out clients, set FIREBASE_API_KEY (the same web API key) in the server environment. Without it, the sign-in requirement is enforced in the client only.
 
@@ -38,6 +35,6 @@ Rooms of 8 or 16 are elimination brackets: the slower half drops each round. Bot
 
 Copy config.example.js to config.js and fill in KEYSTROKE_WS and FIREBASE_CONFIG. Updates never ship config.js, so your values stay put.
 
-## Before you publish
+## Site details
 
-Replace YOUR-DOMAIN in index.html (canonical, og:url, og:image, twitter:image), robots.txt and sitemap.xml with your real GitHub Pages address. Set KEYSTROKE_CONTACT in config.js (email, operator name and an optional form endpoint such as Formspree). Review the Privacy Policy and Terms views in index.html. No analytics or advertising cookies are used, so no cookie banner is included. If you add analytics later, add a consent bar first and update the policy. Icons are generated placeholders: replace favicon.svg, favicon.ico, apple-touch-icon.png, icon-192.png, icon-512.png and og-image.png with final artwork if you want. 404.html is served automatically by GitHub Pages.
+Site URL: https://yallcode.github.io/keystroke/. Operator YallCode, contact yallcc.info@gmail.com. These appear in index.html, js/contact.js, robots.txt, sitemap.xml and 404.html. No analytics or advertising cookies are used, so no cookie banner is included. If you add analytics later, add a consent bar first and update the privacy view.

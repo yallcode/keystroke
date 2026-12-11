@@ -62,7 +62,7 @@ window.Auth = (() => {
   async function record(r) {
     if (!db || !user) return;
     const uref = db.collection("users").doc(user.uid);
-    const lref = db.collection("competitive").doc(user.uid);
+    const lref = db.collection("leaderboard").doc(user.uid);
     try {
       await timeout(db.runTransaction(async t => {
         const us = await t.get(uref);
@@ -86,7 +86,7 @@ window.Auth = (() => {
 
   function top() {
     if (!db) return Promise.reject(new Error("offline"));
-    return timeout(db.collection("competitive").orderBy("wpm", "desc").limit(10).get(), 6000).then(s => s.docs.map(d => d.data()));
+    return timeout(db.collection("leaderboard").orderBy("wpm", "desc").limit(10).get(), 6000).then(s => s.docs.map(d => d.data()));
   }
 
   $("doLogin").onclick = () => run(() => auth.signInWithEmailAndPassword($("authEmail").value, $("authPass").value));

@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null && request.auth.uid == userId;
+      allow delete: if false;
+    }
+
+    match /leaderboard/{entryId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+                            && entryId == request.auth.uid
+                            && request.resource.data.uid == request.auth.uid
+                            && request.resource.data.wpm is number
+                            && request.resource.data.wpm <= 350;
+      allow delete: if false;
+    }
+  }
+}

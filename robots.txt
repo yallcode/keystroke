@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://YOUR-DOMAIN/keystroke/sitemap.xml
+Sitemap: https://yallcode.github.io/keystroke/sitemap.xml
