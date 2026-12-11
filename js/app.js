@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const S = { text: "", pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: {}, tick: 0, locked: false, times: [], ghost: null, ghostIdx: -1, ghostTick: 0, daily: false, done: false, gaps: [], weak: [] };
+  const S = { text: "", pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: {}, tick: 0, locked: false, times: [], ghost: null, ghostIdx: -1, ghostTick: 0, daily: false };
   const promptEl = $("prompt");
   let spans = [];
   const onGame = () => !!(window.Nav && (Nav.active() === "solo" || Nav.active() === "multi") && !$("gameBody").hidden);
@@ -58,11 +58,9 @@
   function load(text, mods, daily) {
     clearInterval(S.tick);
     clearInterval(S.ghostTick);
-    Object.assign(S, { text, pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: mods || {}, times: [], ghost: loadGhost(text), ghostIdx: -1, daily: !!daily, done: false, gaps: [] });
+    Object.assign(S, { text, pos: 0, wrong: [], typed: 0, mistakes: 0, start: 0, running: false, samples: [], keys: {}, prevT: 0, mods: mods || {}, times: [], ghost: loadGhost(text), ghostIdx: -1, daily: !!daily });
     AntiCheat.disarm();
     $("result").hidden = true;
-    $("graph").getContext("2d").clearRect(0, 0, 640, 160);
-    $("runNote").textContent = "";
     $("wpm").textContent = "0";
     $("acc").textContent = "100";
     render();
@@ -78,19 +76,9 @@
 
   const wrongCount = () => S.wrong.filter(Boolean).length;
   function liveWpm() {
-    const minutes = Math.max(performance.now() - S.start, 1000) / 60000;
+    const minutes = (performance.now() - S.start) / 60000;
     const correct = S.pos - wrongCount();
-    return Math.round(correct / 5 / minutes);
-  }
-  const MAX_WPM = 260;
-  function resetRun(message) {
-    if (window.Lobby && Lobby.inRoom()) send({ t: "flag", reason: "unrealistic-speed" });
-    const text = S.text, mods = S.mods, daily = S.daily;
-    clearInterval(S.tick);
-    clearInterval(S.ghostTick);
-    AntiCheat.disarm();
-    load(text, mods, daily);
-    $("runNote").textContent = message;
+    return minutes > 0 ? Math.round(correct / 5 / minutes) : 0;
   }
   const accuracy = () => S.typed ? Math.round(((S.typed - S.mistakes) / S.typed) * 100) : 100;
 
@@ -154,7 +142,6 @@
     }, 100);
     S.tick = setInterval(() => {
       const w = liveWpm();
-      if (w > MAX_WPM) return resetRun("Run reset: that speed is not realistic. Release keys between presses.");
       S.samples.push(w);
       $("wpm").textContent = w;
       $("acc").textContent = accuracy();
@@ -163,19 +150,15 @@
   }
 
   function typeChar(ch, t) {
-    if (S.locked || S.done || !onGame() || S.pos >= S.text.length) return;
+    if (S.locked || !onGame()) return;
     if (!S.running) begin(t);
     if (S.mods.strict && wrongCount() > 0) return;
     const expected = S.text[S.pos];
     const isWrong = ch !== expected;
     const stat = S.keys[expected] || (S.keys[expected] = { n: 0, ms: 0, miss: 0 });
     stat.n++;
-    const gap = S.prevT ? t - S.prevT : 1000;
-    if (S.prevT) stat.ms += gap;
+    if (S.prevT) stat.ms += t - S.prevT;
     S.prevT = t;
-    S.gaps.push(gap);
-    if (S.gaps.length > 12) S.gaps.shift();
-    if (S.gaps.length === 12 && Math.max.apply(null, S.gaps) < 25) return resetRun("Run reset: key timing was not realistic.");
     S.typed++;
     if (isWrong) { S.mistakes++; stat.miss++; }
     S.wrong[S.pos] = isWrong;
@@ -187,20 +170,18 @@
     if (S.pos >= S.text.length) finish("done");
   }
   function backspace() {
-    if (S.pos === 0 || S.locked || S.done || !onGame()) return;
+    if (S.pos === 0 || S.locked || !onGame()) return;
     S.pos--;
     S.wrong[S.pos] = false;
     paintCursor();
   }
 
   function finish(reason) {
-    S.done = true;
     clearInterval(S.tick);
     S.running = false;
     clearInterval(S.ghostTick);
     AntiCheat.disarm();
     const w = liveWpm();
-    if (w > MAX_WPM) { S.done = false; return resetRun("Run reset: that speed is not realistic."); }
     S.samples.push(w);
     $("wpm").textContent = w;
     $("acc").textContent = accuracy();
@@ -226,9 +207,9 @@
       i ? g.lineTo(x, y) : g.moveTo(x, y);
     });
     g.stroke();
-    const rows = Object.keys(S.keys).filter(k => k && k !== "undefined" && k !== "null" && k.trim() !== "").map(k => ({ k, avg: S.keys[k].ms / Math.max(S.keys[k].n, 1), miss: S.keys[k].miss }));
+    const rows = Object.keys(S.keys).map(k => ({ k, avg: S.keys[k].ms / Math.max(S.keys[k].n, 1), miss: S.keys[k].miss }));
     S.weak = rows.sort((a, b) => b.avg + b.miss * 200 - (a.avg + a.miss * 200)).slice(0, 5).map(r => r.k);
-    $("weak").textContent = S.weak.length ? "weakest keys: " + S.weak.join("  ") : "";
+    $("weak").textContent = "weakest keys: " + S.weak.map(k => k === " " ? "space" : k).join("  ");
   }
   $("drill").onclick = () => {
     if (Nav.active() !== "solo") return;
@@ -252,7 +233,6 @@
     if (e.key === "Backspace") { e.preventDefault(); backspace(); return; }
     if (e.key.length !== 1) return;
     e.preventDefault();
-    if (e.repeat) return;
     typeChar(e.key, performance.now());
   });
   $("sink").addEventListener("beforeinput", e => {
@@ -317,7 +297,6 @@
   function send(msg) { if (window.Lobby) Lobby.send(msg); }
   const stop = () => { clearInterval(S.tick); clearInterval(S.ghostTick); S.running = false; AntiCheat.disarm(); };
   window.KS = { S, load, getName, countdown, showBoard, open, buildText, newTest, stop };
-  $("restart").onclick = () => { if (Nav.active() === "solo") newTest(); };
   $("custom").addEventListener("change", newTest);
   newTest();
 })();

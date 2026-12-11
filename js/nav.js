@@ -4,14 +4,12 @@ window.Nav = (() => {
   let current = "menu";
 
   function menuStatus() {
-    const parts = [];
-    const u = window.Auth && Auth.user();
-    parts.push(u ? "Signed in as " + (Auth.name() || "player") + ", " + Auth.elo() + " elo" : "Signed out");
-    parts.push(/^wss:\/\/\S+$/.test(window.KEYSTROKE_WS || "") ? "Race server ready" : "Race server not configured");
-    if (window.Auth && !Auth.configured) parts.push("Accounts not configured");
-    if (navigator.onLine === false) parts.push("Offline");
-    else if (window.Auth && Auth.syncMessage()) parts.push(Auth.syncMessage().replace(/\.$/, ""));
-    $("menuStatus").textContent = parts.join(" \u00b7 ");
+    const lines = [];
+    if (!/^wss:\/\/\S+$/.test(window.KEYSTROKE_WS || "")) lines.push("Race server: not configured. Set a wss:// address in config.js to enable rooms.");
+    if (window.Auth && !Auth.configured) lines.push("Accounts: not configured. Add your Firebase web config to config.js.");
+    if (navigator.onLine === false) lines.push("You are offline. Saved stats are shown until the connection returns.");
+    else if (window.Auth && Auth.syncMessage()) lines.push(Auth.syncMessage());
+    $("menuStatus").textContent = lines.join("\n");
   }
 
   function show(name) {
@@ -48,13 +46,11 @@ window.Nav = (() => {
       $("gate").hidden = true;
       $("roomPanel").hidden = true;
       $("gameBody").hidden = false;
-      $("restart").hidden = false;
       KS.newTest();
     } else if (target === "multi") {
       show("game");
       $("soloBar").hidden = true;
       $("custom").hidden = true;
-      $("restart").hidden = true;
       $("gate").hidden = signedIn;
       $("roomPanel").hidden = !signedIn;
       $("gameBody").hidden = !signedIn;

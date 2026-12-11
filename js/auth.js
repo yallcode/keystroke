@@ -27,7 +27,6 @@ window.Auth = (() => {
     $("authForm").hidden = !!u || !configured;
     $("profileBox").hidden = !u;
     $("syncNote").textContent = syncMsg;
-    if (window.Nav) Nav.menuStatus();
     if (!configured) note("Accounts are not set up yet. Add your Firebase web config to config.js.");
     if (u) {
       const p = profile || blank;

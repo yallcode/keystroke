@@ -38,7 +38,3 @@ Copy config.example.js to config.js and fill in KEYSTROKE_WS and FIREBASE_CONFIG
 ## Site details
 
 Site URL: https://yallcode.github.io/keystroke/. Operator YallCode, contact yallcc.info@gmail.com. These appear in index.html, js/contact.js, robots.txt, sitemap.xml and 404.html. No analytics or advertising cookies are used, so no cookie banner is included. If you add analytics later, add a consent bar first and update the privacy view.
-
-## About
-
-keystroke was built by YallCode!
